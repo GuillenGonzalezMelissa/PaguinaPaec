@@ -1,0 +1,591 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PAEC - Prototipo Interactivo de Perfil</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        :root {
+            --color-primary: #1e40af;
+            --color-secondary: #3b82f6;
+            --color-accent: #f59e0b;
+            --color-bg: #f9fafb;
+            --color-success: #10b981;
+        }
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--color-bg);
+            color: #1f2937;
+        }
+        .video-container {
+            position: relative;
+            padding-bottom: 56.25%;
+            height: 0;
+            overflow: hidden;
+            border-radius: 0.75rem;
+        }
+        .video-container iframe {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        .overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.7);
+            z-index: 50;
+            display: none;
+            justify-content: center;
+            align-items: center;
+        }
+        #main-content {
+            opacity: 0;
+            transition: opacity 0.5s;
+        }
+        .content-visible {
+            opacity: 1 !important;
+        }
+    </style>
+</head>
+<body class="antialiased">
+
+    <div id="profile-modal" class="overlay">
+        <div class="bg-white p-8 rounded-xl shadow-2xl max-w-lg w-full transform transition-all">
+            <h2 class="text-3xl font-extrabold text-blue-700 mb-4 text-center">Bienvenido al PAEC</h2>
+            <p class="text-gray-600 mb-6 text-center">Selecciona tu perfil para acceder a la información y recursos relevantes:</p>
+            
+            <div class="space-y-4">
+                <button onclick="selectProfile('docente')" class="w-full bg-blue-600 text-white py-3 rounded-lg text-lg font-semibold hover:bg-blue-700 transition duration-200 shadow-md">
+                    Docente
+                </button>
+                <button onclick="selectProfile('directivo')" class="w-full bg-yellow-600 text-white py-3 rounded-lg text-lg font-semibold hover:bg-yellow-700 transition duration-200 shadow-md">
+                    Directivo
+                </button>
+                <button onclick="selectProfile('estudiante')" class="w-full bg-green-600 text-white py-3 rounded-lg text-lg font-semibold hover:bg-green-700 transition duration-200 shadow-md">
+                    Estudiante
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <header class="bg-white shadow-lg sticky top-0 z-10">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex justify-between items-center">
+            <h1 class="text-2xl font-extrabold text-gray-800">
+                <span class="text-blue-600">PAEC</span> - Proyecto Comunitario
+            </h1>
+            <nav class="hidden md:block">
+                <a href="#inicio" class="text-gray-600 hover:text-blue-600 px-3 py-2 rounded-md font-medium transition duration-150">Inicio</a>
+                <a href="#que-es" class="text-gray-600 hover:text-blue-600 px-3 py-2 rounded-md font-medium transition duration-150">¿Qué es?</a>
+                <a href="#objetivos" class="text-gray-600 hover:text-blue-600 px-3 py-2 rounded-md font-medium transition duration-150">Objetivos</a>
+                <a href="#implementacion" class="text-gray-600 hover:text-blue-600 px-3 py-2 rounded-md font-medium transition duration-150">Metodología</a>
+                <a href="#recursos" class="text-gray-600 hover:text-blue-600 px-3 py-2 rounded-md font-medium transition duration-150">Recursos</a>
+                <a href="#impacto" class="text-white bg-red-600 hover:bg-red-700 px-3 py-2 rounded-md font-medium transition duration-150">Impacto</a>
+                <span id="current-profile" class="ml-4 px-3 py-1 bg-gray-200 text-sm font-semibold rounded-full hidden"></span>
+            </nav>
+            <div class="md:hidden">
+                <button class="text-gray-600 hover:text-blue-600 focus:outline-none">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path></svg>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <main id="main-content" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+
+        <section id="profile-message" class="mb-16 bg-blue-100 p-8 rounded-xl shadow-lg hidden">
+            <h2 class="text-3xl font-bold text-blue-800">Hola, <span id="profile-name">Docente</span>!</h2>
+            <p class="text-gray-700">Tu vista está optimizada para tu rol. Aquí verás recursos específicos para la implementación en el aula.</p>
+        </section>
+
+        <section id="inicio" class="mb-16 bg-white p-8 rounded-xl shadow-2xl">
+            <div class="grid md:grid-cols-2 gap-10 items-center">
+                <div>
+                    <h2 class="text-5xl font-extrabold text-gray-900 mb-6 leading-tight">
+                        <span class="text-blue-600">Innovación</span> y Comunidad en la EMS
+                    </h2>
+                    <p class="text-xl text-gray-600 mb-8">El **PAEC** articula la escuela, el aula y la comunidad para asegurar que los estudiantes desarrollen aprendizajes con **sentido social** y apliquen sus conocimientos en la resolución de problemáticas reales.</p>
+                    <a href="#que-es" class="bg-blue-600 text-white px-8 py-4 rounded-lg text-lg font-bold hover:bg-blue-700 transition duration-300 shadow-xl">Conoce Nuestra Metodología</a>
+                </div>
+                <div class="video-container shadow-2xl">
+                    <iframe 
+                        src="https://www.youtube.com/embed/rgOni6u1em8?autoplay=1&mute=1&loop=1&playlist=rgOni6u1em8&controls=0" 
+                        allow="autoplay; fullscreen; picture-in-picture" 
+                        frameborder="0" 
+                        allowfullscreen
+                        title="Video sobre el PAEC"
+                    ></iframe>
+                </div>
+            </div>
+        </section>
+        
+        <div class="border-t-4 border-yellow-500 w-32 mx-auto my-16 rounded-full"></div>
+
+        <section id="que-es" class="mb-16">
+            <h2 class="text-4xl font-bold text-gray-900 mb-10 text-center">¿Qué es el PAEC? Definición, Origen e Impacto</h2>
+            
+            <div class="grid md:grid-cols-3 gap-8">
+                <div class="bg-white p-6 rounded-lg shadow-md border-t-4 border-blue-500 hover:shadow-xl transition duration-300">
+                    <h3 class="text-2xl font-semibold text-blue-800 mb-3">Definición Central</h3>
+                    <p class="text-gray-600">Es un instrumento "**interdisciplinar, transversal y situado**" que promueve la construcción de aprendizajes significativos y contextualizados mediante los **Proyectos Escolares Comunitarios (PEC)**.</p>
+                </div>
+                
+                <div class="bg-white p-6 rounded-lg shadow-md border-t-4 border-yellow-500 hover:shadow-xl transition duration-300">
+                    <h3 class="text-2xl font-semibold text-yellow-700 mb-3">Historia y Origen</h3>
+                    <p class="text-gray-600">Emerge del **Marco Curricular Común de la EMS (MCCEMS)**. Nació de la necesidad de alinear los PEC con las progresiones de aprendizaje y fomentar una nueva cultura de colaboración educativa.</p>
+                </div>
+
+                <div class="bg-white p-6 rounded-lg shadow-md border-t-4 border-blue-500 hover:shadow-xl transition duration-300">
+                    <h3 class="text-2xl font-semibold text-blue-800 mb-3">Vínculo Comunitario</h3>
+                    <p class="text-gray-600">Fortalece el vínculo entre la escuela y su entorno. El estudiantado se convierte en agente de desarrollo social, ambiental y cultural, promoviendo corresponsabilidad y participación.</p>
+                </div>
+            </div>
+        </section>
+
+        <section id="objetivos" class="mb-16 bg-blue-50 p-10 rounded-xl shadow-inner">
+            <h2 class="text-4xl font-bold text-blue-800 mb-8 text-center">Metas Estratégicas y Proyección Global</h2>
+            <div class="grid md:grid-cols-2 gap-12">
+                <div>
+                    <h3 class="text-2xl font-semibold text-blue-700 mb-4 border-b border-blue-300 pb-2">Objetivos del Proyecto</h3>
+                    <ul class="space-y-3 text-gray-700 list-disc list-inside ml-4">
+                        <li>Promover aprendizajes significativos y contextualizados.</li>
+                        <li>Fortalecer el trabajo colaborativo entre todos los actores educativos.</li>
+                        <li>Vincular la educación con la transformación del entorno.</li>
+                    </ul>
+                </div>
+                <div>
+                    <h3 class="text-2xl font-semibold text-blue-700 mb-4 border-b border-blue-300 pb-2">Impacto en las Comunidades</h3>
+                    <p class="text-gray-700">El Programa genera un impacto positivo en las comunidades al fortalecer el vínculo entre la escuela y su entorno. A través de los Proyectos Escolares Comunitarios (PEC), los jóvenes se convierten en agentes de cambio que aplican lo aprendido para transformar su contexto de manera positiva, promoviendo la participación social y el sentido de pertenencia.</p>
+                </div>
+            </div>
+        </section>
+
+        <section id="implementacion" class="mb-16">
+            <h2 class="text-4xl font-bold text-gray-900 mb-10 text-center">Metodología: Las 4 Fases Clave del PEC</h2>
+            
+            <div class="grid md:grid-cols-4 gap-6 text-center">
+                <div class="bg-white p-6 rounded-lg shadow-xl transition duration-300 border-b-4 border-yellow-500 hover:scale-[1.03]">
+                    <div class="text-5xl text-yellow-600 mb-2 font-extrabold">1</div>
+                    <h4 class="font-bold text-xl mb-1 text-gray-800">Diagnóstico Colectivo</h4>
+                    <p class="text-sm text-gray-600">Identificación de necesidades y problemáticas locales.</p>
+                </div>
+                <div class="bg-white p-6 rounded-lg shadow-xl transition duration-300 border-b-4 border-yellow-500 hover:scale-[1.03]">
+                    <div class="text-5xl text-yellow-600 mb-2 font-extrabold">2</div>
+                    <h4 class="font-bold text-xl mb-1 text-gray-800">Diseño del PEC</h4>
+                    <p class="text-sm text-gray-600">Planificación, definición de objetivos y recursos (alineación curricular).</p>
+                </div>
+                <div class="bg-white p-6 rounded-lg shadow-xl transition duration-300 border-b-4 border-yellow-500 hover:scale-[1.03]">
+                    <div class="text-5xl text-yellow-600 mb-2 font-extrabold">3</div>
+                    <h4 class="font-bold text-xl mb-1 text-gray-800">Ejecución del PEC</h4>
+                    <p class="text-sm text-gray-600">Puesta en marcha de las acciones y aplicación de conocimientos.</p>
+                </div>
+                <div class="bg-white p-6 rounded-lg shadow-xl transition duration-300 border-b-4 border-yellow-500 hover:scale-[1.03]">
+                    <div class="text-5xl text-yellow-600 mb-2 font-extrabold">4</div>
+                    <h4 class="font-bold text-xl mb-1 text-gray-800">Seguimiento/Retroalimentación</h4>
+                    <p class="text-sm text-gray-600">Evaluación del impacto y retroalimentación para la mejora continua.</p>
+                </div>
+            </div>
+            
+            <div class="mt-12 text-center p-6 bg-blue-100 rounded-lg shadow-md border border-blue-200">
+                <p class="text-lg font-medium text-blue-800">
+                    <span class="font-extrabold">Colaboradores:</span> Docentes, directivos, estudiantes y familias.
+                    <br>
+                    <span class="text-sm text-blue-700">Compromiso: Implementación plena en todos los semestres para el ciclo 2025-2026.</span>
+                </p>
+            </div>
+        </section>
+
+        <div class="border-t-4 border-blue-500 w-32 mx-auto my-16 rounded-full"></div>
+
+        <section id="recursos" class="mb-16 bg-gray-50 p-10 rounded-xl shadow-2xl">
+            <h2 class="text-4xl font-bold text-blue-800 mb-10 text-center">Recursos de Apoyo y Documentación Oficial</h2>
+            <p class="text-center text-gray-600 mb-8 max-w-3xl mx-auto">Consulta las fuentes primarias y guías esenciales para profundizar en la implementación y los fundamentos del PAEC y el MCCEMS.</p>
+            
+            <div id="docente-resources" class="grid md:grid-cols-3 gap-8 hidden">
+                <a href="https://www.dgb.sep.gob.mx/mccems/" target="_blank" class="block group hover:shadow-xl transition duration-300 transform hover:-translate-y-1 rounded-lg overflow-hidden bg-white shadow-md">
+                    <img 
+                        src="https://images.pexels.com/photos/3861958/pexels-photo-3861958.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=1" 
+                        alt="Manos trabajando en documentos y planificación" 
+                        class="w-full h-40 object-cover"
+                        onerror="this.onerror=null;this.src='https://placehold.co/1260x750/1e40af/ffffff?text=PLANIFICACION';"
+                    >
+                    <div class="p-4">
+                        <h4 class="text-xl font-bold text-blue-700 mb-1 group-hover:underline">Guía de Planificación Curricular (MCCEMS)</h4>
+                        <p class="text-sm text-gray-600">Herramienta fundamental para alinear los PEC con las Progresiones de Aprendizaje.</p>
+                        <span class="text-xs text-blue-500 font-semibold mt-2 inline-block">DGB.SEP.GOB.MX</span>
+                    </div>
+                </a>
+
+                <a href="https://www.sems.gob.mx/en-reforma" target="_blank" class="block group hover:shadow-xl transition duration-300 transform hover:-translate-y-1 rounded-lg overflow-hidden bg-white shadow-md">
+                    <img 
+                        src="https://images.pexels.com/photos/3771097/pexels-photo-3771097.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=1" 
+                        alt="Estudiantes trabajando colaborativamente en un aula" 
+                        class="w-full h-40 object-cover"
+                        onerror="this.onerror=null;this.src='https://placehold.co/1260x750/10b981/ffffff?text=COLABORACION';"
+                    >
+                    <div class="p-4">
+                        <h4 class="text-xl font-bold text-green-700 mb-1 group-hover:underline">Documentos de Progresiones y Áreas</h4>
+                        <p class="text-sm text-gray-600">Acceso directo a las Progresiones para su consulta y uso en el diseño de proyectos.</p>
+                        <span class="text-xs text-green-500 font-semibold mt-2 inline-block">SEMS.GOB.MX</span>
+                    </div>
+                </a>
+
+                <a href="https://red.edusems.org.mx/" target="_blank" class="block group hover:shadow-xl transition duration-300 transform hover:-translate-y-1 rounded-lg overflow-hidden bg-white shadow-md">
+                    <img 
+                        src="https://images.pexels.com/photos/1181396/pexels-photo-1181396.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=1" 
+                        alt="Una presentadora dando una guía a un grupo de personas" 
+                        class="w-full h-40 object-cover"
+                        onerror="this.onerror=null;this.src='https://placehold.co/1260x750/f59e0b/ffffff?text=CAPACITACION';"
+                    >
+                    <div class="p-4">
+                        <h4 class="text-xl font-bold text-yellow-700 mb-1 group-hover:underline">Red de Docentes (Guías y Plantillas PEC)</h4>
+                        <p class="text-sm text-gray-600">Portal con formatos de planeación, ejemplos de proyectos exitosos y foros de discusión.</p>
+                        <span class="text-xs text-yellow-500 font-semibold mt-2 inline-block">RED.EDUSEMS.ORG.MX</span>
+                    </div>
+                </a>
+            </div>
+
+            <div id="directivo-resources" class="grid md:grid-cols-3 gap-8 hidden">
+                <a href="https://www.dgb.sep.gob.mx/gestion/" target="_blank" class="block group hover:shadow-xl transition duration-300 transform hover:-translate-y-1 rounded-lg overflow-hidden bg-white shadow-md">
+                    <img 
+                        src="https://images.pexels.com/photos/3861958/pexels-photo-3861958.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=1" 
+                        alt="Tablero de control y gestión" 
+                        class="w-full h-40 object-cover"
+                        onerror="this.onerror=null;this.src='https://placehold.co/1260x750/1e40af/ffffff?text=PLANIFICACION';"
+                    >
+                    <div class="p-4">
+                        <h4 class="text-xl font-bold text-blue-700 mb-1 group-hover:underline">Guía de Gestión Administrativa del PAEC</h4>
+                        <p class="text-sm text-gray-600">Herramienta fundamental para supervisar la implementación, el presupuesto y los tiempos.</p>
+                        <span class="text-xs text-blue-500 font-semibold mt-2 inline-block">DGB.SEP.GOB.MX</span>
+                    </div>
+                </a>
+
+                <a href="https://www.sems.gob.mx/evaluacion" target="_blank" class="block group hover:shadow-xl transition duration-300 transform hover:-translate-y-1 rounded-lg overflow-hidden bg-white shadow-md">
+                    <img 
+                        src="https://images.pexels.com/photos/3771097/pexels-photo-3771097.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=1" 
+                        alt="Gráficos y estadísticas de impacto" 
+                        class="w-full h-40 object-cover"
+                        onerror="this.onerror=null;this.src='https://placehold.co/1260x750/ef4444/ffffff?text=EVALUACION';"
+                    >
+                    <div class="p-4">
+                        <h4 class="text-xl font-bold text-red-700 mb-1 group-hover:underline">Reporte de Indicadores de Impacto Social</h4>
+                        <p class="text-sm text-gray-600">Métricas clave para la evaluación de los proyectos comunitarios y su éxito a nivel plantel.</p>
+                        <span class="text-xs text-red-500 font-semibold mt-2 inline-block">SEMS.GOB.MX</span>
+                    </div>
+                </a>
+
+                <a href="https://red.edusems.org.mx/supervision" target="_blank" class="block group hover:shadow-xl transition duration-300 transform hover:-translate-y-1 rounded-lg overflow-hidden bg-white shadow-md">
+                    <img 
+                        src="https://images.pexels.com/photos/1181396/pexels-photo-1181396.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=1" 
+                        alt="Un presentador dando una guía a un grupo de personas" 
+                        class="w-full h-40 object-cover"
+                        onerror="this.onerror=null;this.src='https://placehold.co/1260x750/f59e0b/ffffff?text=SUPERVISION';"
+                    >
+                    <div class="p-4">
+                        <h4 class="text-xl font-bold text-yellow-700 mb-1 group-hover:underline">Marco de Evaluación para Directivos y Supervisores</h4>
+                        <p class="text-sm text-gray-600">Portal con formatos de revisión, rúbricas de desempeño docente en el PEC y bitácoras de seguimiento.</p>
+                        <span class="text-xs text-yellow-500 font-semibold mt-2 inline-block">RED.EDUSEMS.ORG.MX</span>
+                    </div>
+                </a>
+            </div>
+
+            <div id="other-resources" class="grid place-items-center h-24 hidden">
+                <p class="text-xl text-gray-500 italic">Los recursos específicos para este perfil estarán disponibles en la fase final de la página.</p>
+            </div>
+        </section>
+
+        <section id="impacto" class="p-10 bg-blue-50 rounded-xl shadow-2xl border-2 border-blue-600 mb-16">
+            <h2 id="impacto-title" class="text-4xl font-bold text-blue-800 mb-10 text-center border-b-2 border-blue-400 pb-3"></h2>
+            
+            <div id="docente-directivo-actions" class="hidden">
+                <div class="grid md:grid-cols-2 gap-10">
+                    
+                    <div class="bg-white p-6 rounded-lg shadow-xl hover:shadow-2xl transition duration-300 border-l-4 border-yellow-500">
+                        <h3 class="text-2xl font-extrabold text-gray-900 mb-4 flex items-center">
+                            <svg class="w-8 h-8 text-yellow-500 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4"></path></svg>
+                            Garantizar la Relevancia y la Calidad de la Enseñanza
+                        </h3>
+                        <p class="text-gray-600 mb-4">Tu contenido debe ser de vanguardia y estar enfocado en la empleabilidad inmediata del estudiante.</p>
+                        
+                        <ul class="space-y-4 text-gray-700">
+                            <li class="flex items-start">
+                                <span class="text-yellow-600 font-bold mr-2 mt-1">•</span>
+                                <div>
+                                    <strong class="text-blue-600">Enfoque Práctico (Aprender Haciendo):</strong> Prioriza las actividades, talleres, simulaciones y proyectos prácticos sobre la teoría pura. El objetivo es que el alumno sepa hacer, no solo sepa de.
+                                    <span class="block text-sm text-gray-500 italic mt-1">Acción: Reserva al menos el 60-70% del tiempo para ejercicios prácticos que repliquen situaciones laborales reales.</span>
+                                </div>
+                            </li>
+                            <li class="flex items-start">
+                                <span class="text-yellow-600 font-bold mr-2 mt-1">•</span>
+                                <div>
+                                    <strong class="text-blue-600">Actualización Constante de Contenidos:</strong> Mantente al día con las herramientas, software y metodologías que se usan actualmente en la industria de tu materia.
+                                    <span class="block text-sm text-gray-500 italic mt-1">Consejo: Incorpora tendencias como la Inteligencia Artificial o la digitalización de procesos.</span>
+                                </div>
+                            </li>
+                            <li class="flex items-start">
+                                <span class="text-yellow-600 font-bold mr-2 mt-1">•</span>
+                                <div>
+                                    <strong class="text-blue-600">Evalúa Habilidades, No Solo Conocimiento:</strong> Diseña evaluaciones que midan la competencia (capacidad de aplicar el conocimiento), en lugar de solo la memoria. Utiliza rúbricas que reflejen el desempeño laboral.
+                                </div>
+                            </li>
+                        </ul>
+                    </div>
+
+                    <div class="bg-white p-6 rounded-lg shadow-xl hover:shadow-2xl transition duration-300 border-l-4 border-green-500">
+                        <h3 class="text-2xl font-extrabold text-gray-900 mb-4 flex items-center">
+                            <svg class="w-8 h-8 text-green-500 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 13.255A23.864 23.864 0 0112 15c-3.183 0-6.22-1.043-8.75-2.745M19 19H5M12 4v12"></path></svg>
+                            Impulsar la Empleabilidad Integral
+                        </h3>
+                        <p class="text-gray-600 mb-4">Tu papel va más allá de la materia técnica; debes formar profesionales aptos para el mercado laboral.</p>
+                        
+                        <ul class="space-y-4 text-gray-700">
+                            <li class="flex items-start">
+                                <span class="text-green-600 font-bold mr-2 mt-1">•</span>
+                                <div>
+                                    <strong class="text-blue-600">Fomentar Habilidades Blandas (Soft Skills):</strong> Dedica tiempo a desarrollar habilidades cruciales para la colocación, como la comunicación efectiva, el trabajo en equipo, la gestión del tiempo y la resiliencia.
+                                    <span class="block text-sm text-gray-500 italic mt-1">Acción: Incluye sesiones de simulación de entrevista y elaboración de currículum.</span>
+                                </div>
+                            </li>
+                            <li class="flex items-start">
+                                <span class="text-green-600 font-bold mr-2 mt-1">•</span>
+                                <div>
+                                    <strong class="text-blue-600">Vincular el Aula con la Industria:</strong> Invita a profesionales o empresarios del sector a dar charlas o participar como jurados en la presentación de proyectos.
+                                </div>
+                            </li>
+                            <li class="flex items-start">
+                                <span class="text-green-600 font-bold mr-2 mt-1">•</span>
+                                <div>
+                                    <strong class="text-blue-600">Mentoría Individualizada:</strong> Identifica a los alumnos con mayor potencial o a aquellos que requieran apoyo adicional y bríndales orientación personalizada sobre sus opciones de carrera o autoempleo.
+                                </div>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <div id="estudiante-actions" class="hidden">
+                <div class="grid md:grid-cols-2 gap-10">
+                    
+                    <div class="bg-white p-6 rounded-lg shadow-xl hover:shadow-2xl transition duration-300 border-l-4 border-yellow-500">
+                        <h3 class="text-2xl font-extrabold text-gray-900 mb-4 flex items-center">
+                            <svg class="w-8 h-8 text-yellow-500 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.111a9 9 0 11-12.628 12.628a9 9 0 0112.628-12.628z"></path></svg>
+                            Compromiso y Excelencia en la Capacitación
+                        </h3>
+                        <p class="text-gray-600 mb-4">Tu papel más directo es aprovechar al máximo la oportunidad que se te brinda, demostrando un alto nivel de responsabilidad.</p>
+                        
+                        <ul class="space-y-4 text-gray-700">
+                            <li class="flex items-start">
+                                <span class="text-yellow-600 font-bold mr-2 mt-1">•</span>
+                                <div>
+                                    <strong class="text-blue-600">Asistencia y Puntualidad Rigurosa:</strong> Asegura tu asistencia completa y puntual a todas las sesiones de capacitación. Esto demuestra seriedad y respeto por los recursos del programa.
+                                </div>
+                            </li>
+                            <li class="flex items-start">
+                                <span class="text-yellow-600 font-bold mr-2 mt-1">•</span>
+                                <div>
+                                    <strong class="text-blue-600">Participación Proactiva:</strong> Involúcrate activamente. Haz preguntas, participa en las dinámicas y aporta tus experiencias. Esto enriquece el aprendizaje para todo el grupo.
+                                </div>
+                            </li>
+                            <li class="flex items-start">
+                                <span class="text-yellow-600 font-bold mr-2 mt-1">•</span>
+                                <div>
+                                    <strong class="text-blue-600">Aprovechamiento de la Beca:</strong> Utiliza el apoyo económico (Beca) de manera responsable, sabiendo que es un recurso destinado a facilitar tu capacitación y búsqueda de empleo.
+                                </div>
+                            </li>
+                            <li class="flex items-start">
+                                <span class="text-yellow-600 font-bold mr-2 mt-1">•</span>
+                                <div>
+                                    <strong class="text-blue-600">Cuidado del Equipo:</strong> Si te proporcionan materiales, herramientas o equipo, úsalo con responsabilidad y cuídalo, asegurando que pueda ser utilizado por futuras generaciones de alumnos.
+                                </div>
+                            </li>
+                        </ul>
+                    </div>
+
+                    <div class="bg-white p-6 rounded-lg shadow-xl hover:shadow-2xl transition duration-300 border-l-4 border-green-500">
+                        <h3 class="text-2xl font-extrabold text-gray-900 mb-4 flex items-center">
+                            <svg class="w-8 h-8 text-green-500 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 4v-4z"></path></svg>
+                            Retroalimentación Constructiva
+                        </h3>
+                        <p class="text-gray-600 mb-4">Tu experiencia en "primera persona" es la mejor herramienta para mejorar y transparentar el programa PAEC.</p>
+                        
+                        <ul class="space-y-4 text-gray-700">
+                            <li class="flex items-start">
+                                <span class="text-green-600 font-bold mr-2 mt-1">•</span>
+                                <div>
+                                    <strong class="text-blue-600">Evalúa Honestamente:</strong> Al finalizar los módulos o el curso, proporciona retroalimentación detallada y honesta sobre la calidad de los instructores, la relevancia del contenido y la logística del curso.
+                                </div>
+                            </li>
+                            <li class="flex items-start">
+                                <span class="text-green-600 font-bold mr-2 mt-1">•</span>
+                                <div>
+                                    <strong class="text-blue-600">Acción:</strong> Enfócate en sugerir cómo mejorar, no solo en señalar fallas. Toda crítica debe venir acompañada de una propuesta de solución.
+                                </div>
+                            </li>
+                            <li class="flex items-start">
+                                <span class="text-green-600 font-bold mr-2 mt-1">•</span>
+                                <div>
+                                    <strong class="text-blue-600">Reporta Inconsistencias:</strong> Si notas algún problema operativo, falta de materiales o un desempeño inadecuado, repórtalo inmediatamente a los coordinadores del PAEC. Un programa transparente es un programa fuerte.
+                                </div>
+                            </li>
+                        </ul>
+                    </div>
+
+                </div>
+            </div>
+
+        </section>
+        
+        <section id="feedback" class="p-10 bg-white rounded-xl shadow-2xl border-t-8 border-red-500 max-w-4xl mx-auto">
+            <h2 class="text-4xl font-bold text-red-700 mb-4 text-center">¡Tu Voz es Clave!</h2>
+            <p class="text-xl text-gray-600 mb-8 text-center">Ayúdanos a mejorar el **PAEC** con tus sugerencias para las próximas implementaciones.</p>
+
+            <form id="feedbackForm" class="space-y-6">
+                <div>
+                    <label for="feedback_profile" class="block text-sm font-medium text-gray-700 mb-1">Tu Perfil Actual (Automático):</label>
+                    <input type="text" id="feedback_profile" name="profile" class="w-full px-4 py-3 border border-gray-300 rounded-lg bg-gray-100 text-gray-600 focus:outline-none" readonly value="Docente">
+                </div>
+
+                <div>
+                    <label for="area_mejorar" class="block text-sm font-medium text-gray-700 mb-1">Área Principal a Mejorar:</label>
+                    <select id="area_mejorar" name="area" required class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500 transition duration-150">
+                        <option value="">Selecciona un área...</option>
+                        <option value="metodologia">Metodología PEC (Fases)</option>
+                        <option value="recursos">Recursos de Apoyo y Documentación</option>
+                        <option value="evaluacion">Evaluación y Seguimiento</option>
+                        <option value="colaboracion">Colaboración Interdisciplinaria</option>
+                        <option value="otro">Otro (Específica en la sugerencia)</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label for="sugerencia" class="block text-sm font-medium text-gray-700 mb-1">Sugerencia Específica y Detallada:</label>
+                    <textarea id="sugerencia" name="suggestion" rows="5" required class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500 transition duration-150" placeholder="Describe tu consejo o propuesta de mejora..."></textarea>
+                </div>
+
+                <div class="flex justify-center">
+                    <button type="submit" class="w-full md:w-auto bg-red-600 text-white px-8 py-3 rounded-lg text-lg font-bold hover:bg-red-700 transition duration-300 shadow-xl flex items-center justify-center">
+                        <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 10h4.764m-4.764 0a5 5 0 11-8.583 3.65m8.583-3.65a5.012 5.012 0 011.977 3.376M14 10V5.636C14 5.244 13.842 5 13.5 5H4.5A.499.499 0 004 5.5v15c0 .276.224.5.5.5h6.05"></path></svg>
+                        Enviar Sugerencia
+                    </button>
+                </div>
+                
+                <div id="form-message" class="text-center mt-4 p-3 rounded-lg hidden"></div>
+            </form>
+        </section>
+
+    </main>
+
+    <footer class="bg-gray-800 text-white py-6 mt-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+            <p class="text-sm text-gray-400 mb-2">Proyecto Web PAEC - 2025.</p>
+            <p class="text-xs text-gray-500">Implementación: Guillen Gonzalez Melissa Veraymi y Leal Santos Eder Jean</p>
+        </div>
+    </footer>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const modal = document.getElementById('profile-modal');
+            const mainContent = document.getElementById('main-content');
+            const currentProfileDisplay = document.getElementById('current-profile');
+            const profileMessage = document.getElementById('profile-message');
+            const profileName = document.getElementById('profile-name');
+            const feedbackProfileInput = document.getElementById('feedback_profile');
+            
+            const docenteResources = document.getElementById('docente-resources');
+            const directivoResources = document.getElementById('directivo-resources');
+            const otherResources = document.getElementById('other-resources');
+            
+            const impactoTitle = document.getElementById('impacto-title');
+            const docenteDirectivoActions = document.getElementById('docente-directivo-actions');
+            const estudianteActions = document.getElementById('estudiante-actions');
+            
+            const feedbackForm = document.getElementById('feedbackForm');
+            const formMessage = document.getElementById('form-message');
+
+
+            const storedProfile = localStorage.getItem('paecProfile');
+
+            if (storedProfile) {
+                applyProfile(storedProfile);
+            } else {
+                modal.style.display = 'flex';
+            }
+
+            window.selectProfile = (profile) => {
+                localStorage.setItem('paecProfile', profile);
+                modal.style.display = 'none';
+                applyProfile(profile);
+            };
+
+            function applyProfile(profile) {
+                mainContent.classList.add('content-visible');
+
+                const capitalizedProfile = profile.charAt(0).toUpperCase() + profile.slice(1);
+                currentProfileDisplay.textContent = capitalizedProfile;
+                currentProfileDisplay.classList.remove('hidden');
+
+                profileName.textContent = capitalizedProfile;
+                profileMessage.classList.remove('hidden');
+                
+                feedbackProfileInput.value = capitalizedProfile;
+                
+                docenteResources.classList.add('hidden');
+                directivoResources.classList.add('hidden');
+                otherResources.classList.add('hidden');
+                
+                if (profile === 'docente') {
+                    docenteResources.classList.remove('hidden');
+                    profileMessage.querySelector('p').textContent = "Tu vista está optimizada para tu rol. Aquí verás recursos específicos para la implementación en el aula.";
+                } else if (profile === 'directivo') {
+                    directivoResources.classList.remove('hidden');
+                    profileMessage.querySelector('p').textContent = "Tu vista está optimizada para tu rol. Aquí verás recursos clave para la gestión y evaluación del PAEC.";
+                } else {
+                    otherResources.classList.remove('hidden');
+                    profileMessage.querySelector('p').textContent = "Tu vista está optimizada para tu rol, pero los recursos específicos están en desarrollo. ¡Revisa la sección 'Recursos'!";
+                }
+                
+                docenteDirectivoActions.classList.add('hidden');
+                estudianteActions.classList.add('hidden');
+
+                if (profile === 'estudiante') {
+                    impactoTitle.textContent = 'Acciones como Alumno para Apoyar el PAEC';
+                    estudianteActions.classList.remove('hidden');
+                } else if (profile === 'docente' || profile === 'directivo') {
+                    impactoTitle.textContent = 'Acciones para Fortalecer el PAEC';
+                    docenteDirectivoActions.classList.remove('hidden');
+                }
+                
+            }
+            
+            feedbackForm.addEventListener('submit', function(e) {
+                e.preventDefault();
+                
+                const profile = document.getElementById('feedback_profile').value;
+                const area = document.getElementById('area_mejorar').value;
+                const suggestion = document.getElementById('sugerencia').value;
+
+                
+                formMessage.classList.remove('hidden', 'bg-red-100', 'bg-green-100', 'text-red-700', 'text-green-700');
+                formMessage.classList.add('bg-green-100', 'text-green-700');
+                formMessage.textContent = `¡Gracias, ${profile}! Tu sugerencia para mejorar el área de '${area || 'sin especificar'}' ha sido recibida y es muy valiosa.`;
+                
+                console.log("Sugerencia enviada:");
+                console.log(`Perfil: ${profile}`);
+                console.log(`Área: ${area}`);
+                console.log(`Sugerencia: ${suggestion}`);
+
+                
+                feedbackForm.reset();
+                document.getElementById('feedback_profile').value = profile; 
+            });
+        });
+    </script>
+
+</body>
+</html>
